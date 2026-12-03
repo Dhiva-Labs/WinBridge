@@ -1,0 +1,67 @@
+app-id: io.github.dhiva_labs.WinBridge
+runtime: org.freedesktop.Platform
+# 26.08 is the newest Freedesktop runtime (25.08 also works; linter asks
+# for the latest). Nothing pins WinBridge to an older runtime: the release binary is a Dart AOT
+# executable that links only glibc (libc/libm/libdl/libpthread), and the Wine
+# build it downloads is the self-contained `wow64` variant, so neither the
+# i386 compat extension nor any runtime-specific library is required.
+runtime-version: '26.08'
+sdk: org.freedesktop.Sdk
+command: winbridge
+
+finish-args:
+  # Network: on first use WinBridge downloads its pinned, SHA-256-verified
+  # runtimes (Wine from Kron4ek/Wine-Builds, DXVK, winetricks) and optional
+  # toolchains (Go, Zig, NSIS, the MSVC SDK via xwin) into its private
+  # cache, `winbridge build` fetches project dependencies, and
+  # `winbridge vm ...` connects to a build VM over SSH.
+  - --share=network
+
+  # Display: `winbridge run app.exe` starts Windows GUI programs through
+  # Wine. Wine's X11 driver is the mature one, so X11 is required; IPC is
+  # needed for the MIT-SHM extension X11 clients (and Wine) rely on.
+  - --socket=x11
+  - --share=ipc
+
+  # Audio: Windows programs play sound through Wine's PulseAudio driver.
+  - --socket=pulseaudio
+
+  # GPU: Direct3D through DXVK (Vulkan) and OpenGL through Wine's wined3d
+  # need direct rendering access to reach the GPU instead of falling back
+  # to software rendering.
+  - --device=dri
+
+  # Files: WinBridge is driven by path arguments (`winbridge build <dir>`,
+  # `winbridge run <exe>`, `winbridge package <dir>`) that the user types in
+  # a terminal, so a file-chooser portal cannot be used, and the build
+  # outputs are written next to the project. Home is the narrowest scope
+  # that covers where projects and downloaded installers normally live.
+  # --filesystem=host (used by the in-repo manifest) is deliberately not
+  # requested. WinBridge's own state (cache, Wine prefixes, config) lives in
+  # the app's private ~/.var/app directory and needs no permission.
+  - --filesystem=home
+
+modules:
+  - name: winbridge
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 winbridge /app/bin/winbridge
+      - install -Dm644 LICENSE /app/share/licenses/io.github.dhiva_labs.WinBridge/LICENSE
+      - install -Dm644 README.md /app/share/doc/winbridge/README.md
+      - install -Dm644 io.github.dhiva_labs.WinBridge.metainfo.xml /app/share/metainfo/io.github.dhiva_labs.WinBridge.metainfo.xml
+    sources:
+      # Upstream release asset (x86_64 only; no aarch64 build is published).
+      - type: archive
+        url: https://github.com/Dhiva-Labs/WinBridge/releases/download/v0.4.0/winbridge-0.4.0-linux-x64.tar.gz
+        sha256: 68b9f5772ef780f44e7f366978a3f8a0eb974118a86624cc21ca9b61b54fce29
+        strip-components: 1
+        only-arches:
+          - x86_64
+        x-checker-data:
+          type: json
+          url: https://api.github.com/repos/Dhiva-Labs/WinBridge/releases/latest
+          version-query: .tag_name | sub("^v"; "")
+          url-query: .assets[] | select(.name == "winbridge-" + $version + "-linux-x64.tar.gz")
+            | .browser_download_url
+      - type: file
+        path: io.github.dhiva_labs.WinBridge.metainfo.xml

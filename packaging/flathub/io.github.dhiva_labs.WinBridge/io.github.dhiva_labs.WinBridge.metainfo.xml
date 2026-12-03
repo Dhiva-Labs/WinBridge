@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="console-application">
+  <id>io.github.dhiva_labs.WinBridge</id>
+  <name>WinBridge</name>
+  <summary>Build and run Windows apps from Linux</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.dhiva_labs">
+    <name>Dhiva Labs</name>
+  </developer>
+
+  <description>
+    <p>
+      WinBridge cross-compiles Windows binaries from Go, Rust, .NET, C/C++
+      and Flutter projects and checks every artifact for a real Windows
+      PE32+ header before calling a build a success. It can also wrap a
+      build in an NSIS installer and sign it.
+    </p>
+    <p>
+      It also runs existing Windows programs: winbridge run app.exe
+      launches a Windows binary through a managed Wine runtime that
+      WinBridge downloads and verifies itself, with an isolated prefix per
+      app, optional DXVK for Direct3D-over-Vulkan rendering, winetricks for
+      extra runtimes, and community compatibility recipes.
+    </p>
+    <p>
+      On first use WinBridge downloads pinned, checksum-verified releases of
+      Wine, DXVK and winetricks, and optionally Go, Zig, NSIS and the MSVC
+      SDK, into its private data directory.
+    </p>
+    <p>
+      This is a command-line tool: run
+      flatpak run io.github.dhiva_labs.WinBridge --help from a terminal to
+      get started.
+    </p>
+  </description>
+
+  <provides>
+    <binary>winbridge</binary>
+  </provides>
+
+  <categories>
+    <category>Development</category>
+    <category>Utility</category>
+  </categories>
+
+  <url type="homepage">https://github.com/Dhiva-Labs/WinBridge</url>
+  <url type="bugtracker">https://github.com/Dhiva-Labs/WinBridge/issues</url>
+  <url type="vcs-browser">https://github.com/Dhiva-Labs/WinBridge</url>
+
+  <branding>
+    <color type="primary" scheme_preference="light">#8fb8e8</color>
+    <color type="primary" scheme_preference="dark">#1d3a5f</color>
+  </branding>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.4.0" date="2026-08-07">
+      <url type="details">https://github.com/Dhiva-Labs/WinBridge/releases/tag/v0.4.0</url>
+      <description>
+        <p>The roadmap is complete: every milestone from the original plan has shipped.</p>
+        <ul>
+          <li>NSIS installers built under the managed Wine, MSVC-target C/C++ builds, and Authenticode signing scaffolding</li>
+          <li>winbridge doctor --install bootstraps Go, Zig, NSIS or the MSVC SDK without root</li>
+          <li>Compatibility recipes for installers, and streaming of apps Wine cannot run from a Windows VM</li>
+          <li>winbridge report produces a privacy-scrubbed hardware and compatibility report</li>
+        </ul>
+      </description>
+    </release>
+    <release version="0.3.0" date="2026-08-07">
+      <url type="details">https://github.com/Dhiva-Labs/WinBridge/releases/tag/v0.3.0</url>
+      <description>
+        <p>DXVK support, desktop launcher entries, winetricks integration and prefix management.</p>
+      </description>
+    </release>
+    <release version="0.2.0" date="2026-08-07">
+      <url type="details">https://github.com/Dhiva-Labs/WinBridge/releases/tag/v0.2.0</url>
+    </release>
+    <release version="0.1.0" date="2026-08-07">
+      <url type="details">https://github.com/Dhiva-Labs/WinBridge/releases/tag/v0.1.0</url>
+    </release>
+  </releases>
+</component>
